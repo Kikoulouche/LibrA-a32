@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 23:49:18 +0000
+Subject: [PATCH] libutils: tolerate unowned incStrongRequireStrong() for
+ vendor code
+
+Android 13 vendor blobs (MediaTek camera HAL on the Galaxy A32) call
+Thread::run() on objects that are not yet owned by an sp<>, which now
+aborts. Behave like incStrong() on the first reference for the vendor
+variant only.
+
+Change-Id: If0f88da309c2000bab3b54902a987c926da941d4
+---
+ libutils/binder/RefBase.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/libutils/binder/RefBase.cpp b/libutils/binder/RefBase.cpp
+index cbb2602..434d0a1 100644
+--- a/libutils/binder/RefBase.cpp
++++ b/libutils/binder/RefBase.cpp
+@@ -484,6 +484,20 @@ void RefBase::incStrongRequireStrong(const void* id) const {
+     refs->addStrongRef(id);
+     const int32_t c = refs->mStrong.fetch_add(1, std::memory_order_relaxed);
+ 
++#ifdef __ANDROID_VENDOR__
++    // LibrA: prebuilt vendor blobs from older releases (e.g. Android 13 MediaTek camera HALs)
++    // call Thread::run() on objects not yet held by an sp<>. Older libutils accepted this, so
++    // behave like incStrong() for the first reference instead of aborting the whole HAL.
++    if (c == INITIAL_STRONG_VALUE) {
++        ALOGW("incStrongRequireStrong() called on %p which isn't already owned; "
++              "tolerated for legacy vendor code", refs);
++        check_not_on_stack(this);
++        int32_t old __unused =
++                refs->mStrong.fetch_sub(INITIAL_STRONG_VALUE, std::memory_order_relaxed);
++        refs->mBase->onFirstRef();
++        return;
++    }
++#endif
+     LOG_ALWAYS_FATAL_IF(c <= 0 || c == INITIAL_STRONG_VALUE,
+                         "incStrongRequireStrong() called on %p which isn't already owned", refs);
+ #if PRINT_REFS
+-- 
+2.53.0
+

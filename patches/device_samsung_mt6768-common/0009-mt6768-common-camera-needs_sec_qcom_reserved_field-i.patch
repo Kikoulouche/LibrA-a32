@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:57:12 +0000
+Subject: [PATCH 09/14] mt6768-common: camera: needs_sec_qcom_reserved_field is
+ a bool
+
+Change-Id: Id6d494604e8b608219883a984d3f8317169ad06e
+---
+ common.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/common.mk b/common.mk
+index d1c3a7d..fac6e6b 100644
+--- a/common.mk
++++ b/common.mk
+@@ -156,7 +156,7 @@ PRODUCT_PACKAGES += \
+ # hides the aux cameras from apps. camera.mt6768.so has a 368-byte camera_module_t, matching
+ # the SEC/QCOM reserved field layout. Expose the hidden Samsung IDs 50/52/54
+ # (ultra-wide, macro, depth) on top of the 4 legacy ones.
+-$(call soong_config_set,samsungCameraVars,needs_sec_qcom_reserved_field,true)
++$(call soong_config_set_bool,samsungCameraVars,needs_sec_qcom_reserved_field,true)
+ $(call soong_config_set,samsungCameraVars,extra_ids,50$(comma)52$(comma)54)
+ PRODUCT_PACKAGES += \
+     android.hardware.camera.provider-service.samsung
+-- 
+2.53.0
+

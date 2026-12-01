@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Tue, 1 Dec 2026 00:22:30 +0000
+Subject: [PATCH 6/6] camera: device: only check the camera3_stream_t layout on
+ 64-bit
+
+Change-Id: I7bbf4e20726babc9c20be05c8bea8bcf0379e757
+---
+ aidl/camera/device/convert.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/aidl/camera/device/convert.cpp b/aidl/camera/device/convert.cpp
+index 24ce041..db01423 100644
+--- a/aidl/camera/device/convert.cpp
++++ b/aidl/camera/device/convert.cpp
+@@ -127,7 +127,9 @@ void convertFromAidl(const Stream& src, Camera3Stream* dst) {
+     // Samsung MediaTek HALs (libmtkcam_device3_legacy) read the stream id right after
+     // reserved[6] (offset 0x68 on arm64, the "fps" slot here) and crash on configure_streams
+     // if it is missing.
++#ifdef __LP64__
+     static_assert(offsetof(camera3_stream_t, fps) == 0x68, "unexpected camera3_stream_t layout");
++#endif
+     dst->fps.min = src.id;
+ #endif
+ }
+-- 
+2.53.0
+

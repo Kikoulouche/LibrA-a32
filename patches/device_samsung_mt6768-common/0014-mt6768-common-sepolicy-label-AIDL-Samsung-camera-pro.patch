@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Tue, 1 Dec 2026 09:42:33 +0000
+Subject: [PATCH 14/14] mt6768-common: sepolicy: label AIDL Samsung camera
+ provider, dontaudit power dac_override
+
+Without a label, init refuses to start vendor.camera.provider in enforcing mode
+(no camera, no torch).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01ADLim47Ps6d7f5JhbAMUWA
+Change-Id: Ic5d99987b7e87043dbf38a83d366abccbae5f84d
+---
+ sepolicy/vendor/file_contexts        | 1 +
+ sepolicy/vendor/hal_power_default.te | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index a5d0cdb..30513f1 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -1,5 +1,6 @@
+ # Camera
+ /(vendor|system/vendor)/bin/hw/vendor\.samsung\.hardware\.camera\.provider@4\.[0-9]-service_64      u:object_r:hal_camera_default_exec:s0
++/(vendor|system/vendor)/bin/hw/android\.hardware\.camera\.provider-service(_32)?\.samsung        u:object_r:hal_camera_default_exec:s0
+ 
+ # cgroup
+ /dev/cpuset/cpus                                                    u:object_r:cgroup:s0
+diff --git a/sepolicy/vendor/hal_power_default.te b/sepolicy/vendor/hal_power_default.te
+index d13c6b3..ea3c6d8 100644
+--- a/sepolicy/vendor/hal_power_default.te
++++ b/sepolicy/vendor/hal_power_default.te
+@@ -59,4 +59,5 @@ allow hal_power_default sysfs_sec:file rw_file_perms;
+ allow hal_power_default sysfs_tsp:dir r_dir_perms;
+ allow hal_power_default sysfs_tsp:file rw_file_perms;
+ 
+-allow hal_power_default self:capability dac_override;
++# LibrA: harmless, forbidden by a neverallow anyway (node permissions are handled by init)
++dontaudit hal_power_default self:capability dac_override;
+-- 
+2.53.0
+

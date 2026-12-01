@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Tue, 1 Dec 2026 09:42:33 +0000
+Subject: [PATCH 4/5] a32: drop AIDL sec NFC HAL
+
+The vendor blob lacks nfc_hal_enableAidl, so the service crash-loops every 5s;
+NFC works through sec.android.hardware.nfc@1.2-service.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01ADLim47Ps6d7f5JhbAMUWA
+Change-Id: Ie08a2c9e80b99a26a06047a1dd49ec17461dc118
+---
+ device.mk | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/device.mk b/device.mk
+index 43d3d11..327eaf1 100644
+--- a/device.mk
++++ b/device.mk
+@@ -19,7 +19,6 @@ PRODUCT_COPY_FILES += \
+ 
+ # NFC
+ PRODUCT_PACKAGES += \
+-    android.hardware.nfc-service.sec \
+     libnfc-nci \
+     libnfc_nci_jni \
+ 
+-- 
+2.53.0
+

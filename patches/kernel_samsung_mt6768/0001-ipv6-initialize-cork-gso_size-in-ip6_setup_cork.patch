@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:06:52 +0000
+Subject: [PATCH] ipv6: initialize cork gso_size in ip6_setup_cork
+
+The UDP GSO backport initializes cork->gso_size in ip_setup_cork() but
+not in ip6_setup_cork(), so IPv6 UDP sends used an uninitialized value
+and udp_v6_send_skb() failed with -EINVAL. On IPv6-only mobile data this
+broke DNS entirely.
+
+Change-Id: Ia9d7c5dda314f13697f520e2c67da0ce4fbc4aca
+---
+ net/ipv6/ip6_output.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/net/ipv6/ip6_output.c b/net/ipv6/ip6_output.c
+index 00c897779..36b44f2da 100644
+--- a/net/ipv6/ip6_output.c
++++ b/net/ipv6/ip6_output.c
+@@ -1281,6 +1281,13 @@ static int ip6_setup_cork(struct sock *sk, struct inet_cork_full *cork,
+ 			mtu = np->frag_size;
+ 	}
+ 	cork->base.fragsize = mtu;
++	/* LibrA: the UDP GSO backport set cork->gso_size in ip_setup_cork() but not
++	 * here, leaving cork->base.gso_size uninitialized for IPv6. udp_v6_send_skb()
++	 * then rejected every IPv6 UDP datagram with -EINVAL (no DNS on IPv6-only
++	 * mobile data). Match upstream: only UDP sockets may carry a GSO size.
++	 */
++	cork->base.gso_size = (sk->sk_type == SOCK_DGRAM &&
++			       sk->sk_protocol == IPPROTO_UDP) ? ipc6->gso_size : 0;
+ 	if (dst_allfrag(xfrm_dst_path(&rt->dst)))
+ 		cork->base.flags |= IPCORK_ALLFRAG;
+ 	cork->base.length = 0;
+-- 
+2.53.0
+

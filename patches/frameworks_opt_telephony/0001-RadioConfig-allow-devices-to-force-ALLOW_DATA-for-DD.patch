@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:33:00 +0000
+Subject: [PATCH] RadioConfig: allow devices to force ALLOW_DATA for DDS
+ switching
+
+Add ro.telephony.use_allow_data_for_dds for vendor RILs that advertise
+IRadioConfig 1.1 but fail SET_PREFERRED_DATA_MODEM with INTERNAL_ERR.
+
+Change-Id: I5b71d045090efae90a6e74dca5ca60acd7ce5214
+---
+ src/java/com/android/internal/telephony/RadioConfig.java | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/java/com/android/internal/telephony/RadioConfig.java b/src/java/com/android/internal/telephony/RadioConfig.java
+index a2e3c32..231ddab 100644
+--- a/src/java/com/android/internal/telephony/RadioConfig.java
++++ b/src/java/com/android/internal/telephony/RadioConfig.java
+@@ -543,6 +543,12 @@ public class RadioConfig extends Handler {
+      * See PhoneSwitcher for more details.
+      */
+     public boolean isSetPreferredDataCommandSupported() {
++        // LibrA: some vendor RILs (Samsung MTK, e.g. Galaxy A32) advertise IRadioConfig 1.1 but
++        // reject SET_PREFERRED_DATA_MODEM with INTERNAL_ERR, so mobile data never works on the
++        // second SIM. Let the device opt into the legacy ALLOW_DATA command instead.
++        if (android.os.SystemProperties.getBoolean("ro.telephony.use_allow_data_for_dds", false)) {
++            return false;
++        }
+         RadioConfigProxy proxy = getRadioConfigProxy(null);
+         return !proxy.isEmpty() && proxy.getVersion().greaterOrEqual(RIL.RADIO_HAL_VERSION_1_1);
+     }
+-- 
+2.53.0
+

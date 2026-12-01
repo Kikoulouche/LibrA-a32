@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:33:39 +0000
+Subject: [PATCH 06/14] mt6768-common: enable LineageOS charging control via
+ batt_slate_mode
+
+Change-Id: I57e267063676c2ad6619dfc88464c26aca7c1f08
+---
+ common.mk | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/common.mk b/common.mk
+index 8976291..c5760ad 100644
+--- a/common.mk
++++ b/common.mk
+@@ -152,7 +152,13 @@ PRODUCT_PACKAGES += \
+     android.hardware.gnss.visibility_control@1.0.vendor:64
+ 
+ # Health
++# LibrA: LineageOS charging control (Settings > Battery > Charging control, e.g. 80 % limit)
++# driven by the Samsung slate mode node: 0 = charging allowed, 1 = charging paused.
++$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/batt_slate_mode)
++$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
++$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
+ PRODUCT_PACKAGES += \
++    vendor.lineage.health-service.default \
+     android.hardware.health-service.mediatek \
+     android.hardware.health-service.mediatek-recovery
+ 
+-- 
+2.53.0
+

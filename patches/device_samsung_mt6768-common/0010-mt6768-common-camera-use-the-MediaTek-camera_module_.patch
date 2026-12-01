@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 23:28:28 +0000
+Subject: [PATCH 10/14] mt6768-common: camera: use the MediaTek camera_module_t
+ layout
+
+Change-Id: I59a9a0686daf2b9331074d7f50302ff7c12a4657
+---
+ common.mk | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/common.mk b/common.mk
+index fac6e6b..94c901d 100644
+--- a/common.mk
++++ b/common.mk
+@@ -154,9 +154,9 @@ PRODUCT_PACKAGES += \
+ # Camera
+ # LibrA: use the LineageOS Samsung AIDL camera provider instead of the stock Samsung one, which
+ # hides the aux cameras from apps. camera.mt6768.so has a 368-byte camera_module_t, matching
+-# the SEC/QCOM reserved field layout. Expose the hidden Samsung IDs 50/52/54
++# set_torch_mode_strength right after set_torch_mode. Expose the hidden Samsung IDs 50/52/54
+ # (ultra-wide, macro, depth) on top of the 4 legacy ones.
+-$(call soong_config_set_bool,samsungCameraVars,needs_sec_qcom_reserved_field,true)
++$(call soong_config_set_bool,samsungCameraVars,needs_mtk_torch_strength_order,true)
+ $(call soong_config_set,samsungCameraVars,extra_ids,50$(comma)52$(comma)54)
+ PRODUCT_PACKAGES += \
+     android.hardware.camera.provider-service.samsung
+-- 
+2.53.0
+

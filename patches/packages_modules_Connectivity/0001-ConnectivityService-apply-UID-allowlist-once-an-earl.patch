@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 20:35:11 +0000
+Subject: [PATCH] ConnectivityService: apply UID allowlist once an
+ early-created network connects
+
+Cellular networks are created immediately on agent registration. At that
+point updateAllowedUidsForNetwork() returns early because the network is
+not connected yet, and nothing called it again on CONNECTED. The network
+then had no entry in mNetIdToAllowlist, so making it the default never
+installed per-UID default rules in netd and app traffic had no route.
+
+Change-Id: Ia58d86da71900511d9f8b6f61119d1a0e081888a
+---
+ service/src/com/android/server/ConnectivityService.java | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/service/src/com/android/server/ConnectivityService.java b/service/src/com/android/server/ConnectivityService.java
+index 7682d50..ca69c3a 100644
+--- a/service/src/com/android/server/ConnectivityService.java
++++ b/service/src/com/android/server/ConnectivityService.java
+@@ -13995,6 +13995,15 @@ public class ConnectivityService extends IConnectivityManager.Stub
+                 updateProxy(networkAgent.network, networkAgent.linkProperties, null);
+             }
+ 
++            // LibrA: networks created immediately (e.g. cellular) call updateAllowedUids() while
++            // still CONNECTING, where updateAllowedUidsForNetwork() bails out early. Nothing ever
++            // re-ran it once CONNECTED, so the network never got its UID allowlist and, when it
++            // became the default, no per-UID default network rules were installed in netd: apps
++            // had no route at all (Ip6OutNoRoutes) and mobile data was unusable.
++            if (!networkAgent.isVPN()) {
++                updateAllowedUidsForNetwork(networkAgent);
++            }
++
+             // If a rate limit has been configured and is applicable to this network (network
+             // provides internet connectivity), apply it. The tc police filter cannot be attached
+             // before the clsact qdisc is added which happens as part of updateLinkProperties ->
+-- 
+2.53.0
+

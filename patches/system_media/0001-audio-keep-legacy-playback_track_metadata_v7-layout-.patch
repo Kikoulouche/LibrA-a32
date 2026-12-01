@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 19:18:03 +0000
+Subject: [PATCH] audio: keep legacy playback_track_metadata_v7 layout for
+ vendor (A13 blobs)
+
+Android 17 added codec_provenance[64] to playback_track_metadata_v7
+(272 -> 336 bytes). The A32 (mt6768) audio HAL is an Android 13
+MediaTek blob that exchanges these structs with
+android.hardware.audio@7.0-util and audio.bluetooth.default built
+from source, which made audio.bluetooth.default compute a garbage
+track count and abort (length_error "vector") on A2DP playback.
+
+Change-Id: I5139064a054c880eaf584ecb889bd8fcc7f36c4d
+---
+ audio/include/system/audio.h | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/audio/include/system/audio.h b/audio/include/system/audio.h
+index cae576b..f253a78 100644
+--- a/audio/include/system/audio.h
++++ b/audio/include/system/audio.h
+@@ -1286,12 +1286,27 @@ typedef struct record_track_metadata {
+     char dest_device_address[AUDIO_DEVICE_MAX_ADDRESS_LEN];
+ } record_track_metadata_t;
+ 
++/*
++ * LibrA (A32 4G): les HAL audio vendor d'Android 13 (blobs MediaTek) ont été
++ * compilés avec un playback_track_metadata_v7 SANS le champ codec_provenance
++ * ajouté dans Android 17 (272 octets au lieu de 336). Les modules vendor
++ * compilés ici (audio.bluetooth.default, android.hardware.audio@7.0-util, ...)
++ * partagent ces structures avec ces blobs dans le même processus : ils doivent
++ * garder l'ancienne disposition, sinon audio.bluetooth.default plante
++ * (length_error "vector" dans UpdateSourceMetadata).
++ */
++#if defined(__ANDROID_VENDOR__) && !defined(AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT)
++#define AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT 1
++#endif
++
+ /** Metadata of a playback track for an in stream. */
+ typedef struct playback_track_metadata_v7 {
+     struct playback_track_metadata base;
+     audio_channel_mask_t channel_mask;
+     char tags[AUDIO_ATTRIBUTES_TAGS_MAX_SIZE]; /* UTF8 */
++#ifndef AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT
+     char codec_provenance[AUDIO_ATTRIBUTES_CODEC_PROVENANCE_MAX_SIZE]; /* UTF8 */
++#endif
+ } playback_track_metadata_v7_t;
+ 
+ /** Metadata of a record track for an out stream. */
+@@ -1306,7 +1321,9 @@ static inline void playback_track_metadata_to_v7(struct playback_track_metadata_
+     dst->base = *src;
+     dst->channel_mask = AUDIO_CHANNEL_NONE;
+     dst->tags[0] = '\0';
++#ifndef AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT
+     dst->codec_provenance[0] = '\0';
++#endif
+ }
+ 
+ static inline void playback_track_metadata_from_v7(struct playback_track_metadata *dst,
+-- 
+2.53.0
+

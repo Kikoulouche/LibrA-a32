@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:34:42 +0000
+Subject: [PATCH 1/5] a32: LibrA branding (build id and version property)
+
+Change-Id: I0d39c449bec59cc80ac116f20cdcaba50dbb8b54
+---
+ lineage_a32.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lineage_a32.mk b/lineage_a32.mk
+index 44122a7..a0645ba 100644
+--- a/lineage_a32.mk
++++ b/lineage_a32.mk
+@@ -30,3 +30,8 @@ PRODUCT_PROPERTY_OVERRIDES += \
+ 
+ BUILD_FINGERPRINT := samsung/a32xx/a32:13/TP1A.220624.014/A325FXXSCDYB2:user/release-keys
+ 
++
++# LibrA branding
++TARGET_UNOFFICIAL_BUILD_ID := LibrA
++PRODUCT_PRODUCT_PROPERTIES += \
++    ro.libra.version=4
+-- 
+2.53.0
+

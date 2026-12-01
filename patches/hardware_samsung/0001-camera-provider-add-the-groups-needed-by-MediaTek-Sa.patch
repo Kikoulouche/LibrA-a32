@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 21:47:16 +0000
+Subject: [PATCH 1/6] camera: provider: add the groups needed by MediaTek
+ Samsung camera HALs
+
+Change-Id: Ia4e82357658f268f47b0e94d2f8bed3eb68697a9
+---
+ .../android.hardware.camera.provider-service.samsung.rc         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/aidl/camera/provider/android.hardware.camera.provider-service.samsung.rc b/aidl/camera/provider/android.hardware.camera.provider-service.samsung.rc
+index c7b2a3e..11c9326 100644
+--- a/aidl/camera/provider/android.hardware.camera.provider-service.samsung.rc
++++ b/aidl/camera/provider/android.hardware.camera.provider-service.samsung.rc
+@@ -2,7 +2,7 @@ service vendor.camera.provider /vendor/bin/hw/android.hardware.camera.provider-s
+     interface aidl android.hardware.camera.provider.ICameraProvider/internal/0
+     class hal
+     user cameraserver
+-    group audio camera input drmrpc usb
++    group audio camera input drmrpc usb system media_rw sdcard_rw media
+     ioprio rt 4
+     capabilities SYS_NICE
+     task_profiles CameraServiceCapacity MaxPerformance
+-- 
+2.53.0
+

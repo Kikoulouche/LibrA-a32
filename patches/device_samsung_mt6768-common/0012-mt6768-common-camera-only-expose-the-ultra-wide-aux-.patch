@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Tue, 1 Dec 2026 00:29:28 +0000
+Subject: [PATCH 12/14] mt6768-common: camera: only expose the ultra-wide aux
+ camera
+
+Change-Id: I31c7d9c015b6f9e30f298fc0fb34e04099c5c627
+---
+ common.mk | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/common.mk b/common.mk
+index 8068c6f..b67c0eb 100644
+--- a/common.mk
++++ b/common.mk
+@@ -154,15 +154,15 @@ PRODUCT_PACKAGES += \
+ # Camera
+ # LibrA: use the LineageOS Samsung AIDL camera provider instead of the stock Samsung one, which
+ # hides the aux cameras from apps. camera.mt6768.so has a 368-byte camera_module_t, matching
+-# set_torch_mode_strength right after set_torch_mode. Expose the hidden Samsung IDs 50/52/54
+-# (ultra-wide, macro, depth) on top of the 4 legacy ones.
++# set_torch_mode_strength right after set_torch_mode. Expose the hidden Samsung ultra-wide (ID 50).
++# Macro (52) and depth (54) are left hidden: apps would show them as duplicate 0.6x/1x lenses.
+ $(call soong_config_set_bool,samsungCameraVars,needs_mtk_torch_strength_order,true)
+ # camera3_stream_t as seen by libmtkcam_device3_legacy.so: 64-bit usage (read at 0x10),
+ # physical_camera_id at 0x30 and a Samsung fps field right after reserved[6] (read at 0x68).
+ $(call soong_config_set_bool,samsungCameraVars,usage_64bit,true)
+ $(call soong_config_set_bool,samsungCameraVars,needs_fps_field,true)
+ $(call soong_config_set_bool,samsungCameraVars,needs_sec_reserved_field,true)
+-$(call soong_config_set,samsungCameraVars,extra_ids,50$(comma)52$(comma)54)
++$(call soong_config_set,samsungCameraVars,extra_ids,50)
+ PRODUCT_PACKAGES += \
+     android.hardware.camera.provider-service.samsung
+ 
+-- 
+2.53.0
+

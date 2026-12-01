@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Tue, 1 Dec 2026 00:19:44 +0000
+Subject: [PATCH 5/6] camera: device: MediaTek HALs read the stream id at
+ offset 0x68
+
+Change-Id: I0954047d0787d411b5a5561df7cd6b89f7035542
+---
+ aidl/camera/device/convert.cpp | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/aidl/camera/device/convert.cpp b/aidl/camera/device/convert.cpp
+index 440cb33..24ce041 100644
+--- a/aidl/camera/device/convert.cpp
++++ b/aidl/camera/device/convert.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "convert.h"
+ 
++#include <cstddef>
+ #include <cstring>
+ 
+ #include <aidl/android/hardware/graphics/common/BufferUsage.h>
+@@ -122,10 +123,12 @@ void convertFromAidl(const Stream& src, Camera3Stream* dst) {
+ #ifdef CAMERA_NEEDS_SEC_RESERVED_FIELD
+     memset(dst->reserved_sec, 0, sizeof(dst->reserved_sec));
+ #endif
+-#ifdef CAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER
+-    // Samsung MediaTek HALs (libmtkcam_device3_legacy) identify streams by an id stored in the
+-    // first reserved slot and crash on configure_streams if it is missing.
+-    dst->reserved[0] = reinterpret_cast<void*>(static_cast<intptr_t>(src.id));
++#if defined(CAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER) && defined(CAMERA_NEEDS_FPS_FIELD)
++    // Samsung MediaTek HALs (libmtkcam_device3_legacy) read the stream id right after
++    // reserved[6] (offset 0x68 on arm64, the "fps" slot here) and crash on configure_streams
++    // if it is missing.
++    static_assert(offsetof(camera3_stream_t, fps) == 0x68, "unexpected camera3_stream_t layout");
++    dst->fps.min = src.id;
+ #endif
+ }
+ 
+-- 
+2.53.0
+

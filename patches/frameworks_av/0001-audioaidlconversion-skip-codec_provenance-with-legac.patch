@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: LibrA builder <builder@localhost>
+Date: Mon, 30 Nov 2026 19:18:03 +0000
+Subject: [PATCH] audioaidlconversion: skip codec_provenance with legacy vendor
+ layout
+
+Change-Id: Ib6cde979c8695f4377a2c6ee29bc0f51d27cf402
+---
+ media/audioaidlconversion/AidlConversionNdk.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/media/audioaidlconversion/AidlConversionNdk.cpp b/media/audioaidlconversion/AidlConversionNdk.cpp
+index 3edb1d8..91c1cca 100644
+--- a/media/audioaidlconversion/AidlConversionNdk.cpp
++++ b/media/audioaidlconversion/AidlConversionNdk.cpp
+@@ -146,12 +146,14 @@ aidl2legacy_PlaybackTrackMetadata_playback_track_metadata_v7(const PlaybackTrack
+     legacy.channel_mask = VALUE_OR_RETURN(aidl2legacy_AudioChannelLayout_audio_channel_mask_t(
+                     aidl.channelMask, false /*isInput*/));
+     RETURN_IF_ERROR(aidl2legacy_AudioAttributesTags(aidl.tags, legacy.tags));
++#ifndef AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT
+     if (aidl.codecProvenance.has_value()) {
+         RETURN_IF_ERROR(aidl2legacy_string(aidl.codecProvenance.value(), legacy.codec_provenance,
+                                            AUDIO_ATTRIBUTES_CODEC_PROVENANCE_MAX_SIZE));
+     } else {
+         legacy.codec_provenance[0] = '\0';
+     }
++#endif
+     return legacy;
+ }
+ 
+@@ -166,10 +168,12 @@ legacy2aidl_playback_track_metadata_v7_PlaybackTrackMetadata(
+     aidl.channelMask = VALUE_OR_RETURN(legacy2aidl_audio_channel_mask_t_AudioChannelLayout(
+                     legacy.channel_mask, false /*isInput*/));
+     aidl.tags = VALUE_OR_RETURN(legacy2aidl_AudioAttributesTags(legacy.tags));
++#ifndef AUDIO_TRACK_METADATA_V7_LEGACY_LAYOUT
+     if (legacy.codec_provenance[0] != '\0') {
+         aidl.codecProvenance = VALUE_OR_RETURN(legacy2aidl_string(legacy.codec_provenance,
+                         AUDIO_ATTRIBUTES_CODEC_PROVENANCE_MAX_SIZE));
+     }
++#endif
+     return aidl;
+ }
+ 
+-- 
+2.53.0
+
