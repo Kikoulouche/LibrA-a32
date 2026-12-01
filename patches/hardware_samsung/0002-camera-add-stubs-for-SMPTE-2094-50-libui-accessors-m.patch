@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 23:04:54 +0000
+Subject: [PATCH 2/6] camera: add stubs for SMPTE 2094-50 libui accessors
+ missing from Samsung vendor libui
+
+The provider failed to link on devices shipping a prebuilt Android 13
+libui.so in /vendor: GraphicBufferMapper::get/setSmpte2094_50 are missing.
+
+Change-Id: Ia9eca0bd0d33760325c0fcec35df34bdc9929000
+---
+ aidl/camera/device/Android.bp                 |  1 +
+ aidl/camera/libui_shim/Android.bp             |  7 +++++
+ .../GraphicBufferMapper_smpte2094_50.cpp      | 26 +++++++++++++++++++
+ aidl/camera/provider/Android.bp               |  1 +
+ 4 files changed, 35 insertions(+)
+ create mode 100644 aidl/camera/libui_shim/Android.bp
+ create mode 100644 aidl/camera/libui_shim/GraphicBufferMapper_smpte2094_50.cpp
+
+diff --git a/aidl/camera/device/Android.bp b/aidl/camera/device/Android.bp
+index 7168f5c..6aa24b0 100644
+--- a/aidl/camera/device/Android.bp
++++ b/aidl/camera/device/Android.bp
+@@ -17,6 +17,7 @@ cc_library_shared {
+         "convert.cpp",
+     ],
+     shared_libs: [
++        "libui_smpte2094_50_shim.samsung",
+         "android.hardware.camera.common-V1-ndk",
+         "android.hardware.camera.device-V1-ndk",
+         "libbinder_ndk",
+diff --git a/aidl/camera/libui_shim/Android.bp b/aidl/camera/libui_shim/Android.bp
+new file mode 100644
+index 0000000..a42c5cf
+--- /dev/null
++++ b/aidl/camera/libui_shim/Android.bp
+@@ -0,0 +1,7 @@
++// LibrA: stubs for libui symbols missing from Samsung's prebuilt vendor libui.so
++cc_library_shared {
++    name: "libui_smpte2094_50_shim.samsung",
++    vendor: true,
++    srcs: ["GraphicBufferMapper_smpte2094_50.cpp"],
++    shared_libs: ["libui", "libutils"],
++}
+diff --git a/aidl/camera/libui_shim/GraphicBufferMapper_smpte2094_50.cpp b/aidl/camera/libui_shim/GraphicBufferMapper_smpte2094_50.cpp
+new file mode 100644
+index 0000000..23778ce
+--- /dev/null
++++ b/aidl/camera/libui_shim/GraphicBufferMapper_smpte2094_50.cpp
+@@ -0,0 +1,26 @@
++/*
++ * SPDX-FileCopyrightText: 2026 LibrA
++ * SPDX-License-Identifier: Apache-2.0
++ *
++ * Some Samsung vendor trees ship a prebuilt Android 13 libui.so in /vendor that lacks the
++ * SMPTE 2094-50 accessors added later. The camera device implementation, built against the
++ * current headers, references them, so the provider failed to link. Provide stubs: this
++ * metadata is unsupported by those HALs anyway.
++ */
++
++#include <ui/GraphicBufferMapper.h>
++
++namespace android {
++
++status_t GraphicBufferMapper::getSmpte2094_50(buffer_handle_t /*bufferHandle*/,
++                                              std::optional<std::vector<uint8_t>>* outSmpte2094_50) {
++    if (outSmpte2094_50) outSmpte2094_50->reset();
++    return INVALID_OPERATION;
++}
++
++status_t GraphicBufferMapper::setSmpte2094_50(buffer_handle_t /*bufferHandle*/,
++                                              std::optional<std::vector<uint8_t>> /*smpte2094_50*/) {
++    return INVALID_OPERATION;
++}
++
++}  // namespace android
+diff --git a/aidl/camera/provider/Android.bp b/aidl/camera/provider/Android.bp
+index 05c6215..22064cd 100644
+--- a/aidl/camera/provider/Android.bp
++++ b/aidl/camera/provider/Android.bp
+@@ -18,6 +18,7 @@ cc_defaults {
+         "CameraProvider.cpp",
+     ],
+     shared_libs: [
++        "libui_smpte2094_50_shim.samsung",
+         "android.hardware.camera.common-V1-ndk",
+         "android.hardware.camera.device-V1-ndk",
+         "android.hardware.camera.provider-V1-ndk",
+-- 
+2.53.0
+

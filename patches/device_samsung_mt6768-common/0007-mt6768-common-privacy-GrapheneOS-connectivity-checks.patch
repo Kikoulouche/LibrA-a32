@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:34:29 +0000
+Subject: [PATCH 07/14] mt6768-common: privacy: GrapheneOS connectivity checks
+ and pool.ntp.org
+
+Change-Id: Ib14f16ade8ca8eee11616cb860ae0dbb67f2c975
+---
+ common.mk                                              |  1 +
+ .../FrameworksResOverlayCommon/res/values/config.xml   |  5 +++++
+ rro_overlays/NetworkStackOverlayLibrA/Android.bp       |  6 ++++++
+ .../NetworkStackOverlayLibrA/AndroidManifest.xml       | 10 ++++++++++
+ .../NetworkStackOverlayLibrA/res/values/config.xml     | 10 ++++++++++
+ 5 files changed, 32 insertions(+)
+ create mode 100644 rro_overlays/NetworkStackOverlayLibrA/Android.bp
+ create mode 100644 rro_overlays/NetworkStackOverlayLibrA/AndroidManifest.xml
+ create mode 100644 rro_overlays/NetworkStackOverlayLibrA/res/values/config.xml
+
+diff --git a/common.mk b/common.mk
+index c5760ad..b15f946 100644
+--- a/common.mk
++++ b/common.mk
+@@ -255,6 +255,7 @@ PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += \
+ PRODUCT_PACKAGES += \
+     CarrierConfigOverlayCommon \
+     FrameworksResOverlayCommon \
++    NetworkStackOverlayLibrA \
+     SettingsOverlayCommon \
+     SystemUIOverlayCommon \
+     TelephonyOverlayCommon \
+diff --git a/rro_overlays/FrameworksResOverlayCommon/res/values/config.xml b/rro_overlays/FrameworksResOverlayCommon/res/values/config.xml
+index 698a2e6..86f1234 100644
+--- a/rro_overlays/FrameworksResOverlayCommon/res/values/config.xml
++++ b/rro_overlays/FrameworksResOverlayCommon/res/values/config.xml
+@@ -331,4 +331,9 @@
+     <!-- Whether or not wcg (wide color gamut) should be enabled on this device,
+          we only enabled it while the device has ability of mixed color spaces composition -->
+     <bool name="config_enableWcgMode">true</bool>
++    <!-- LibrA: use the community NTP pool instead of time.android.com -->
++    <string-array translatable="false" name="config_ntpServers">
++        <item>ntp://pool.ntp.org</item>
++    </string-array>
++
+ </resources>
+diff --git a/rro_overlays/NetworkStackOverlayLibrA/Android.bp b/rro_overlays/NetworkStackOverlayLibrA/Android.bp
+new file mode 100644
+index 0000000..04e7d8c
+--- /dev/null
++++ b/rro_overlays/NetworkStackOverlayLibrA/Android.bp
+@@ -0,0 +1,6 @@
++// LibrA: privacy-friendly connectivity check servers (GrapheneOS) instead of Google.
++runtime_resource_overlay {
++    name: "NetworkStackOverlayLibrA",
++    sdk_version: "current",
++    product_specific: true,
++}
+diff --git a/rro_overlays/NetworkStackOverlayLibrA/AndroidManifest.xml b/rro_overlays/NetworkStackOverlayLibrA/AndroidManifest.xml
+new file mode 100644
+index 0000000..128edb7
+--- /dev/null
++++ b/rro_overlays/NetworkStackOverlayLibrA/AndroidManifest.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.libra.networkstack.overlay">
++    <application android:hasCode="false" />
++    <overlay
++        android:isStatic="true"
++        android:priority="200"
++        android:targetPackage="com.android.networkstack"
++        android:targetName="NetworkStackConfig" />
++</manifest>
+diff --git a/rro_overlays/NetworkStackOverlayLibrA/res/values/config.xml b/rro_overlays/NetworkStackOverlayLibrA/res/values/config.xml
+new file mode 100644
+index 0000000..61bf159
+--- /dev/null
++++ b/rro_overlays/NetworkStackOverlayLibrA/res/values/config.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- LibrA: captive portal / connectivity checks go to GrapheneOS servers, not Google. -->
++<resources>
++    <string name="config_captive_portal_http_url" translatable="false">http://connectivitycheck.grapheneos.network/generate_204</string>
++    <string name="config_captive_portal_https_url" translatable="false">https://connectivitycheck.grapheneos.network/generate_204</string>
++    <string-array name="config_captive_portal_fallback_urls" translatable="false">
++        <item>http://grapheneos.online/gen_204</item>
++        <item>http://grapheneos.online/generate_204</item>
++    </string-array>
++</resources>
+-- 
+2.53.0
+

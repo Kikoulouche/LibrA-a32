@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:32:09 +0000
+Subject: [PATCH 03/14] mt6768-common: recovery: set the USB controller on
+ userdebug builds too
+
+sys.usb.controller was only set when ro.debuggable=0, so userdebug
+recoveries wrote an empty UDC name and USB (adb sideload) never came up.
+
+Change-Id: Ie889a51b5835994a3c88121e88c30c2a94272c4b
+---
+ rootdir/etc/init.recovery.mt6768.rc | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/rootdir/etc/init.recovery.mt6768.rc b/rootdir/etc/init.recovery.mt6768.rc
+index 9701cab..510674e 100644
+--- a/rootdir/etc/init.recovery.mt6768.rc
++++ b/rootdir/etc/init.recovery.mt6768.rc
+@@ -1,11 +1,16 @@
+ on init
+     setprop sys.usb.configfs 1
+ 
+-on fs && property:ro.debuggable=0
++# LibrA: configure the USB controller on every build type. It used to be done only when
++# ro.debuggable=0, so userdebug recoveries never set sys.usb.controller and USB (adb sideload)
++# was dead in recovery.
++on fs
+     # distinguish USB shoulde connect or not, i.e. CDP vs SDP
+     write /sys/class/udc/musb-hdrc/device/cmode 2
+     # set charging free due to it wait for USB activation
+     setprop sys.usb.controller musb-hdrc
++
++on fs && property:ro.debuggable=0
+     start adbd
+ 
+ on post-fs
+-- 
+2.53.0
+

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:33:00 +0000
+Subject: [PATCH 05/14] mt6768-common: use ALLOW_DATA for data SIM switching
+
+Change-Id: I14746ee5e4ae963ad6ae3d7629754ee55dfc0c0c
+---
+ system.prop | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/system.prop b/system.prop
+index 81c1494..3a2b940 100644
+--- a/system.prop
++++ b/system.prop
+@@ -108,6 +108,8 @@ ro.vendor.perf.scroll_opt=true
+ ro.telephony.iwlan_operation_mode=legacy
+ # LibrA: 4G/3G/2G par défaut (9 = NETWORK_MODE_LTE_GSM_WCDMA) sur les deux SIM
+ ro.telephony.default_network=9,9
++# LibrA: the Samsung RIL rejects SET_PREFERRED_DATA_MODEM (INTERNAL_ERR); use ALLOW_DATA so data works on SIM 2
++ro.telephony.use_allow_data_for_dds=true
+ ro.vendor.mtk_telephony_add_on_policy=0
+ 
+ # Temporary enables NAV bar (soft keys)
+-- 
+2.53.0
+

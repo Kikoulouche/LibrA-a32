@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 23:55:08 +0000
+Subject: [PATCH 11/14] mt6768-common: camera: match the MediaTek
+ camera3_stream_t layout
+
+Change-Id: I24a780bab970f59b09ce553aa0ce8179183fd77d
+---
+ common.mk | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/common.mk b/common.mk
+index 94c901d..8068c6f 100644
+--- a/common.mk
++++ b/common.mk
+@@ -157,6 +157,11 @@ PRODUCT_PACKAGES += \
+ # set_torch_mode_strength right after set_torch_mode. Expose the hidden Samsung IDs 50/52/54
+ # (ultra-wide, macro, depth) on top of the 4 legacy ones.
+ $(call soong_config_set_bool,samsungCameraVars,needs_mtk_torch_strength_order,true)
++# camera3_stream_t as seen by libmtkcam_device3_legacy.so: 64-bit usage (read at 0x10),
++# physical_camera_id at 0x30 and a Samsung fps field right after reserved[6] (read at 0x68).
++$(call soong_config_set_bool,samsungCameraVars,usage_64bit,true)
++$(call soong_config_set_bool,samsungCameraVars,needs_fps_field,true)
++$(call soong_config_set_bool,samsungCameraVars,needs_sec_reserved_field,true)
+ $(call soong_config_set,samsungCameraVars,extra_ids,50$(comma)52$(comma)54)
+ PRODUCT_PACKAGES += \
+     android.hardware.camera.provider-service.samsung
+-- 
+2.53.0
+

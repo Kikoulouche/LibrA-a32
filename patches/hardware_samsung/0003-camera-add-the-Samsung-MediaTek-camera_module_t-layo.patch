@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 23:28:28 +0000
+Subject: [PATCH 3/6] camera: add the Samsung MediaTek camera_module_t layout
+
+On camera.mt6768.so (Galaxy A32 4G) set_torch_mode_strength sits right
+after set_torch_mode and the struct ends with 4 reserved pointers.
+
+Change-Id: I04e45a964d60b8dc1e76ab8f388b8421fda0d73f
+---
+ aidl/camera/libhardware_headers/Android.bp            |  3 +++
+ .../include/hardware/camera_common.h                  | 11 +++++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/aidl/camera/libhardware_headers/Android.bp b/aidl/camera/libhardware_headers/Android.bp
+index 3a4fc97..2e0330d 100644
+--- a/aidl/camera/libhardware_headers/Android.bp
++++ b/aidl/camera/libhardware_headers/Android.bp
+@@ -20,6 +20,9 @@ cc_defaults {
+     }) + select(soong_config_variable("samsungCameraVars", "needs_sec_reserved_field"), {
+         true: ["-DCAMERA_NEEDS_SEC_RESERVED_FIELD"],
+         default: [],
++    }) + select(soong_config_variable("samsungCameraVars", "needs_mtk_torch_strength_order"), {
++        true: ["-DCAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER"],
++        default: [],
+     }) + select(soong_config_variable("samsungCameraVars", "usage_64bit"), {
+         true: ["-DCAMERA_64BIT_USAGE"],
+         default: [],
+diff --git a/aidl/camera/libhardware_headers/include/hardware/camera_common.h b/aidl/camera/libhardware_headers/include/hardware/camera_common.h
+index c56f097..2b5e4a9 100644
+--- a/aidl/camera/libhardware_headers/include/hardware/camera_common.h
++++ b/aidl/camera/libhardware_headers/include/hardware/camera_common.h
+@@ -1115,6 +1115,12 @@ typedef struct camera_module {
+      */
+     int (*set_torch_mode)(const char* camera_id, bool enabled);
+ 
++#ifdef CAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER
++    /* Samsung MediaTek HALs (e.g. Galaxy A32 4G, camera.mt6768.so) place this right after
++     * set_torch_mode and end the struct with 4 reserved pointers (368 bytes on arm64). */
++    int (*set_torch_mode_strength)(const char* camera_id, bool enabled, int32_t strength);
++#endif
++
+     /**
+      * init:
+      *
+@@ -1241,6 +1247,10 @@ typedef struct camera_module {
+      */
+     void (*notify_device_state_change)(uint64_t deviceState);
+ 
++#ifdef CAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER
++    void* reserved_mtk[4];
++#else
++
+ #ifdef CAMERA_NEEDS_SEC_QCOM_RESERVED_FIELD
+     /**
+      * Slot 10 is unused, then the two concurrent-streaming members. Just 3 reserved ones
+@@ -1269,6 +1279,7 @@ typedef struct camera_module {
+     /* reserved for future use */
+     void* reserved1[2];
+ #endif
++#endif
+ } camera_module_t;
+ 
+ __END_DECLS
+-- 
+2.53.0
+

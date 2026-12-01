@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 19:18:07 +0000
+Subject: [PATCH 01/14] mt6768-common: default to LTE/GSM/WCDMA network mode on
+ both SIMs
+
+Change-Id: I7aaf449c4896f4d09b62c5dcb23e58601632f400
+---
+ system.prop | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/system.prop b/system.prop
+index e3f4042..81c1494 100644
+--- a/system.prop
++++ b/system.prop
+@@ -106,6 +106,8 @@ ro.vendor.perf.scroll_opt=true
+ 
+ # Telephony
+ ro.telephony.iwlan_operation_mode=legacy
++# LibrA: 4G/3G/2G par défaut (9 = NETWORK_MODE_LTE_GSM_WCDMA) sur les deux SIM
++ro.telephony.default_network=9,9
+ ro.vendor.mtk_telephony_add_on_policy=0
+ 
+ # Temporary enables NAV bar (soft keys)
+-- 
+2.53.0
+

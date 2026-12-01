@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:45:56 +0000
+Subject: [PATCH] power-libperfmgr: add radio group
+
+Samsung exposes /sys/class/sec/tsp/cmd as system:radio 0664. Without the
+radio group, the HAL (root, no dac_override in enforcing) cannot write
+aot_enable and double-tap-to-wake stops working.
+
+Change-Id: Ic2bca0928b75a84066be7380c4e33fb1d1d15932
+---
+ .../aidl/android.hardware.power-service.lineage-libperfmgr.rc   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/power-libperfmgr/aidl/android.hardware.power-service.lineage-libperfmgr.rc b/power-libperfmgr/aidl/android.hardware.power-service.lineage-libperfmgr.rc
+index f227a67..cad44de 100644
+--- a/power-libperfmgr/aidl/android.hardware.power-service.lineage-libperfmgr.rc
++++ b/power-libperfmgr/aidl/android.hardware.power-service.lineage-libperfmgr.rc
+@@ -1,7 +1,7 @@
+ service vendor.power-hal-aidl /vendor/bin/hw/android.hardware.power-service.lineage-libperfmgr
+     class hal
+     user root
+-    group system readproc
++    group system radio readproc
+     priority -20
+ 
+ on late-fs
+-- 
+2.53.0
+

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 02:11:16 +0000
+Subject: [PATCH 3/5] a32: LibrA v6 (SELinux enforcing, LibrA keys)
+
+Change-Id: I5f6e5942c1c7493b44b021b3790326057ef29303
+---
+ lineage_a32.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lineage_a32.mk b/lineage_a32.mk
+index 2a85617..4cc58d6 100644
+--- a/lineage_a32.mk
++++ b/lineage_a32.mk
+@@ -34,4 +34,4 @@ BUILD_FINGERPRINT := samsung/a32xx/a32:13/TP1A.220624.014/A325FXXSCDYB2:user/rel
+ # LibrA branding
+ TARGET_UNOFFICIAL_BUILD_ID := LibrA
+ PRODUCT_PRODUCT_PROPERTIES += \
+-    ro.libra.version=5
++    ro.libra.version=6
+-- 
+2.53.0
+

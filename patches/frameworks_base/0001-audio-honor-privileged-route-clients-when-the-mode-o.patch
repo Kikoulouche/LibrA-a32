@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:30:42 +0000
+Subject: [PATCH] audio: honor privileged route clients when the mode owner has
+ no preference
+
+With IMS stacks such as PhhIms, the IMS service takes audio mode
+ownership from its own process during calls while Telecom drives the
+in-call route. Since the mode owner registers no route preference,
+topClient() returned nothing and Telecom's speaker/Bluetooth/earpiece
+selections were ignored. Fall back to the most recent privileged client.
+
+Change-Id: Id64c5348024c2ef0f0030d955e73b0382b70d664
+---
+ .../server/audio/RouteSelectionStack.java        | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/audio/RouteSelectionStack.java b/services/core/java/com/android/server/audio/RouteSelectionStack.java
+index 407248ae3..f6159cd71 100644
+--- a/services/core/java/com/android/server/audio/RouteSelectionStack.java
++++ b/services/core/java/com/android/server/audio/RouteSelectionStack.java
+@@ -133,7 +133,21 @@ public class RouteSelectionStack implements IBinder.DeathRecipient {
+                 lastActive = Optional.of(client);
+             }
+         }
+-        return mModeOwnerToken != null ? Optional.empty() : lastActive.filter(x -> !x.isDisabled());
++        if (mModeOwnerToken != null) {
++            // LibrA: the mode owner registered no route preference. This happens with IMS
++            // implementations such as PhhIms that take audio mode ownership from their own process
++            // during a call while Telecom drives the in-call route (speaker, Bluetooth, earpiece).
++            // Ignoring every other client made the in-call route buttons do nothing, so honor the
++            // most recent privileged (system) client instead of falling back to no preference.
++            Optional<RouteClient> lastPrivileged = Optional.empty();
++            for (var client : mClients) {
++                if (client.isActive() && client.isPrivileged() && !client.isDisabled()) {
++                    lastPrivileged = Optional.of(client);
++                }
++            }
++            return lastPrivileged;
++        }
++        return lastActive.filter(x -> !x.isDisabled());
+     }
+ 
+     /**
+-- 
+2.53.0
+

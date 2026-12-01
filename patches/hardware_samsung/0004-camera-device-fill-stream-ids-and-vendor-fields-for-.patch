@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 00:15:30 +0000
+Subject: [PATCH 4/6] camera: device: fill stream ids and vendor fields for
+ Samsung MediaTek HALs
+
+libmtkcam_device3_legacy looks streams up by an id stored in
+camera3_stream_t.reserved[0]; it was left uninitialized, which made
+configure_streams dereference a null stream. Also zero the fps/sec
+fields and keep the full 64-bit usage when CAMERA_64BIT_USAGE is set.
+
+Change-Id: I27937119ab6df7be1bc3807968324fa2e65fe629
+---
+ aidl/camera/device/CameraDeviceSession.cpp |  4 ++++
+ aidl/camera/device/convert.cpp             | 20 ++++++++++++++++++++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/aidl/camera/device/CameraDeviceSession.cpp b/aidl/camera/device/CameraDeviceSession.cpp
+index a2dfa45..434e9a4 100644
+--- a/aidl/camera/device/CameraDeviceSession.cpp
++++ b/aidl/camera/device/CameraDeviceSession.cpp
+@@ -984,7 +984,11 @@ bool CameraDeviceSession::preProcessConfigurationLocked(
+             mStreamMap[id].data_space =
+                     (android_dataspace_t)requestedConfiguration.streams[i].dataSpace;
+             mStreamMap[id].rotation = (int)requestedConfiguration.streams[i].rotation;
++#ifdef CAMERA_64BIT_USAGE
++            mStreamMap[id].usage = (uint64_t)requestedConfiguration.streams[i].usage;
++#else
+             mStreamMap[id].usage = (uint32_t)requestedConfiguration.streams[i].usage;
++#endif
+         }
+         // It is possible for the entry in 'mStreamMap' to get initialized by an older
+         // HIDL API. Make sure that the physical id is always initialized when using
+diff --git a/aidl/camera/device/convert.cpp b/aidl/camera/device/convert.cpp
+index ae8eb87..440cb33 100644
+--- a/aidl/camera/device/convert.cpp
++++ b/aidl/camera/device/convert.cpp
+@@ -20,6 +20,8 @@
+ 
+ #include "convert.h"
+ 
++#include <cstring>
++
+ #include <aidl/android/hardware/graphics/common/BufferUsage.h>
+ #include <aidl/android/hardware/graphics/common/Dataspace.h>
+ #include <aidl/android/hardware/graphics/common/PixelFormat.h>
+@@ -101,12 +103,30 @@ void convertFromAidl(const Stream& src, Camera3Stream* dst) {
+     dst->format = (int)src.format;
+     dst->data_space = (android_dataspace_t)src.dataSpace;
+     dst->rotation = (int)src.rotation;
++#ifdef CAMERA_64BIT_USAGE
++    dst->usage = (uint64_t)src.usage;
++#else
+     dst->usage = (uint32_t)src.usage;
++#endif
+     // Fields to be filled by HAL (max_buffers, priv) are initialized to 0
+     dst->max_buffers = 0;
+     dst->priv = 0;
+     // Initialize physical_camera_id
+     dst->physical_camera_id = nullptr;
++    // LibrA: never leave vendor-specific fields uninitialized.
++    memset(dst->reserved, 0, sizeof(dst->reserved));
++#ifdef CAMERA_NEEDS_FPS_FIELD
++    dst->fps.min = 0;
++    dst->fps.max = 0;
++#endif
++#ifdef CAMERA_NEEDS_SEC_RESERVED_FIELD
++    memset(dst->reserved_sec, 0, sizeof(dst->reserved_sec));
++#endif
++#ifdef CAMERA_NEEDS_MTK_TORCH_STRENGTH_ORDER
++    // Samsung MediaTek HALs (libmtkcam_device3_legacy) identify streams by an id stored in the
++    // first reserved slot and crash on configure_streams if it is missing.
++    dst->reserved[0] = reinterpret_cast<void*>(static_cast<intptr_t>(src.id));
++#endif
+ }
+ 
+ void convertFromAidl(buffer_handle_t* bufPtr, BufferStatus status, camera3_stream_t* stream,
+-- 
+2.53.0
+

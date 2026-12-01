@@ -1,0 +1,5 @@
+*.pk8
+*.zip
+*.img
+*.tar
+.android-certs/

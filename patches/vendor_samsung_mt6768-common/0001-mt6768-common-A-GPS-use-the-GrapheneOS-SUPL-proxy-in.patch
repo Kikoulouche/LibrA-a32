@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:34:24 +0000
+Subject: [PATCH 1/2] mt6768-common: A-GPS: use the GrapheneOS SUPL proxy
+ instead of supl.google.com
+
+Change-Id: Iad86057997b4a20b9340b54f19fc6408a8548336
+---
+ proprietary/vendor/etc/gnss/agps_profiles_conf2.xml | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/proprietary/vendor/etc/gnss/agps_profiles_conf2.xml b/proprietary/vendor/etc/gnss/agps_profiles_conf2.xml
+index 5c6e42a..21b6a67 100644
+--- a/proprietary/vendor/etc/gnss/agps_profiles_conf2.xml
++++ b/proprietary/vendor/etc/gnss/agps_profiles_conf2.xml
+@@ -75,29 +75,30 @@
+         "IPv4address:port"
+   -->
+ 
++  <!-- LibrA: A-GPS via the GrapheneOS SUPL proxy (hides your IP from Google) -->
+   <cur_supl_profile name="GOOGLE"
+-      addr="supl.google.com"
++      addr="supl.grapheneos.org"
+       port="7275"
+       tls="true"
+   />
+ 
+   <!-- GOOGLE-->
+   <supl_profile name="GOOGLE"
+-      addr="supl.google.com"
++      addr="supl.grapheneos.org"
+       port="7275"
+       tls="true"
+   />
+ 
+   <!-- GOOGLE-->
+   <supl_profile name="GOOGLE nonTLS"
+-      addr="supl.google.com"
++      addr="supl.grapheneos.org"
+       port="7276"
+       tls="false"
+   />
+ 
+   <!-- GOOGLE-->
+   <supl_profile name="GOOGLE IP"
+-      addr="74.125.204.192"
++      addr="supl.grapheneos.org"
+       port="7276"
+       tls="false"
+   />
+-- 
+2.53.0
+

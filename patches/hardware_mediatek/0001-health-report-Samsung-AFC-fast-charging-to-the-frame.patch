@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kikoulouche <98749237+Kikoulouche@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:31:22 +0000
+Subject: [PATCH 1/2] health: report Samsung AFC fast charging to the framework
+
+Samsung MTK charger drivers expose no current_max/voltage_max on the
+usb/ac supplies, so maxChargingCurrent was always 0 and SystemUI never
+showed fast charging. Report 9V/1.67A when hv_charger_status is set.
+
+Change-Id: I27851db81387e269e82872ac70c778ee2e7ec8ab
+---
+ aidl/health/Health.cpp | 35 +++++++++++++++++++++++++++++++++--
+ 1 file changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/aidl/health/Health.cpp b/aidl/health/Health.cpp
+index 1d8ebb5..d54bbd7 100644
+--- a/aidl/health/Health.cpp
++++ b/aidl/health/Health.cpp
+@@ -5,7 +5,10 @@
+  * SPDX-License-Identifier: Apache-2.0
+  */
+ 
++#include <android-base/file.h>
+ #include <android-base/logging.h>
++#include <android-base/parseint.h>
++#include <android-base/strings.h>
+ #include <android/binder_interface_utils.h>
+ #include <health-impl/Health.h>
+ #include <health/utils.h>
+@@ -19,7 +22,7 @@
+ #endif
+ 
+ using aidl::android::hardware::health::HalHealthLoop;
+-using aidl::android::hardware::health::Health;
++using aidl::android::hardware::health::LibraHealth;
+ 
+ #if !CHARGER_FORCE_NO_UI
+ using aidl::android::hardware::health::charger::ChargerCallback;
+@@ -27,6 +30,34 @@ using aidl::android::hardware::health::charger::ChargerModeMain;
+ #endif
+ 
+ static constexpr const char* gInstanceName = "default";
++
++namespace aidl::android::hardware::health {
++// LibrA: Samsung MTK charger drivers do not expose current_max/voltage_max on the
++// usb/ac power supplies, so Android always saw 0 and never showed "charging rapidly".
++// Report the adapter class instead: Samsung AFC/QC high-voltage charging (hv_charger_status=1)
++// is reported as 9 V / 1.67 A (fast), anything else is left untouched.
++class LibraHealth : public Health {
++  public:
++    using Health::Health;
++
++  protected:
++    void UpdateHealthInfo(HealthInfo* info) override {
++        Health::UpdateHealthInfo(info);
++        if (!(info->chargerAcOnline || info->chargerUsbOnline) ||
++            info->maxChargingCurrentMicroamps > 0) {
++            return;
++        }
++        std::string hv;
++        int hvStatus = 0;
++        if (::android::base::ReadFileToString(
++                    "/sys/class/power_supply/battery/hv_charger_status", &hv) &&
++            ::android::base::ParseInt(::android::base::Trim(hv), &hvStatus) && hvStatus > 0) {
++            info->maxChargingCurrentMicroamps = 1670000;
++            info->maxChargingVoltageMicrovolts = 9000000;
++        }
++    }
++};
++}  // namespace aidl::android::hardware::health
+ static constexpr std::string_view gChargerArg{"--charger"};
+ 
+ #if !CHARGER_FORCE_NO_UI
+@@ -47,7 +78,7 @@ int main(int argc, char** argv) {
+     // make a default health service
+     auto config = std::make_unique<healthd_config>();
+     ::android::hardware::health::InitHealthdConfig(config.get());
+-    auto binder = ndk::SharedRefBase::make<Health>(gInstanceName, std::move(config));
++    auto binder = ndk::SharedRefBase::make<LibraHealth>(gInstanceName, std::move(config));
+ 
+     if (argc >= 2 && argv[1] == gChargerArg) {
+ #if !CHARGER_FORCE_NO_UI
+-- 
+2.53.0
+
